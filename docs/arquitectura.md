@@ -85,3 +85,18 @@ flowchart LR
 ```
 
 Actualiza esta secciÃ³n con las funcionalidades de tu producto (historia H2.1).
+
+## Estructura actual de funcionalidades
+
+El sistema se organiza por funcionalidades del negocio:
+
+- `src/quizzes/`: gestión de cuestionarios.
+- `src/questions/`: gestión de preguntas.
+- `src/games/`: partidas en vivo.
+- `src/participants/`: participantes de las partidas.
+- `src/answers/`: respuestas de los participantes.
+- `src/tasks/`: funcionalidad de ejemplo existente.
+- `src/app/`: conexión y configuración de la aplicación.
+- `src/shared/`: código técnico reutilizable.
+
+Cada funcionalidad define sus propios modelos y concentra su lógica. Las funcionalidades no dependen de `app` y `shared` no depende de ellas.
