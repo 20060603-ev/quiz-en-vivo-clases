@@ -1,6 +1,6 @@
 PRD · Quiz en Vivo
 
-«Documento de requisitos del producto (Product Requirements Document).»
+Documento de requisitos del producto (Product Requirements Document).
 
 Campo| Valor
 Alumno| Pendiente
@@ -11,7 +11,9 @@ URL desplegada| Pendiente (Sprint 5)
 
 1. Problema
 
-En las clases tradicionales, muchas actividades de evaluación pueden resultar poco interactivas y dificultar la participación de todos los estudiantes. Los docentes necesitan una herramienta sencilla para comprobar la comprensión de los temas impartidos, mientras que los estudiantes necesitan una forma dinámica de participar y recibir retroalimentación. Quiz en Vivo busca convertir las evaluaciones en experiencias interactivas, promoviendo la participación, el aprendizaje y la competencia amistosa dentro del aula.
+En las clases tradicionales, muchas actividades de evaluación pueden resultar poco interactivas y dificultar la participación de todos los estudiantes. Los docentes necesitan una herramienta sencilla para comprobar la comprensión de los temas impartidos, mientras que los estudiantes necesitan una forma dinámica de participar y recibir retroalimentación.
+
+Quiz en Vivo busca convertir las evaluaciones en experiencias interactivas, promoviendo la participación, el aprendizaje y la competencia amistosa dentro del aula.
 
 2. Usuarios
 
@@ -42,7 +44,7 @@ Funcionalidades que se desarrollarán durante el semestre:
 7. Cálculo y visualización de puntuaciones.
 8. Consulta de resultados al finalizar una partida.
 
-Funcionalidades → carpetas de "src/" (screaming architecture)
+Funcionalidades y carpetas de "src/" (Screaming Architecture):
 
 Funcionalidad| Carpeta
 Usuarios| "src/users"
@@ -88,11 +90,12 @@ RF-08| El sistema calculará las puntuaciones y mostrará los resultados.| Alta
 
 El sistema utilizará PostgreSQL como base de datos.
 
-Diagrama entidad-relación
+8.1 Diagrama entidad-relación
 
 erDiagram
     USER ||--o{ QUIZ : crea
-    QUIZ ||--|{ QUESTION : contiene
+    QUIZ ||--o{ QUIZ_QUESTION : contiene
+    QUESTION ||--o{ QUIZ_QUESTION : pertenece
     QUESTION ||--|{ ANSWER_OPTION : tiene
     QUIZ ||--o{ GAME : genera
     GAME ||--o{ PARTICIPANT : registra
@@ -116,9 +119,14 @@ erDiagram
 
     QUESTION {
         int id PK
-        int quiz_id FK
         text content
         int time_limit
+    }
+
+    QUIZ_QUESTION {
+        int quiz_id PK, FK
+        int question_id PK, FK
+        int position
     }
 
     ANSWER_OPTION {
@@ -150,7 +158,84 @@ erDiagram
         boolean is_correct
     }
 
-Las tablas deberán contar con claves primarias, claves foráneas, restricciones y tipos de datos apropiados para garantizar la integridad de la información.
+8.2 Entidades y atributos
+
+1. USER (Usuarios)
+
+- "id": INTEGER, clave primaria.
+- "name": VARCHAR(100), obligatorio.
+- "email": VARCHAR(255), obligatorio y único.
+- "password_hash": TEXT, obligatorio.
+
+2. QUIZ (Cuestionarios)
+
+- "id": INTEGER, clave primaria.
+- "user_id": INTEGER, clave foránea que referencia a USER.
+- "title": VARCHAR(120), obligatorio.
+- "description": TEXT, opcional.
+
+3. QUESTION (Preguntas)
+
+- "id": INTEGER, clave primaria.
+- "content": TEXT, obligatorio.
+- "time_limit": INTEGER, obligatorio y mayor que cero.
+
+4. QUIZ_QUESTION (Relación entre cuestionarios y preguntas)
+
+- "quiz_id": INTEGER, clave primaria compuesta y clave foránea que referencia a QUIZ.
+- "question_id": INTEGER, clave primaria compuesta y clave foránea que referencia a QUESTION.
+- "position": INTEGER, obligatorio y mayor que cero.
+
+5. ANSWER_OPTION (Opciones de respuesta)
+
+- "id": INTEGER, clave primaria.
+- "question_id": INTEGER, clave foránea que referencia a QUESTION.
+- "content": TEXT, obligatorio.
+- "is_correct": BOOLEAN, obligatorio.
+
+6. GAME (Partidas)
+
+- "id": INTEGER, clave primaria.
+- "quiz_id": INTEGER, clave foránea que referencia a QUIZ.
+- "game_code": VARCHAR(10), obligatorio y único.
+- "status": VARCHAR(15), obligatorio.
+
+7. PARTICIPANT (Participantes)
+
+- "id": INTEGER, clave primaria.
+- "game_id": INTEGER, clave foránea que referencia a GAME.
+- "nickname": VARCHAR(40), obligatorio.
+- "score": INTEGER, obligatorio, con valor inicial de cero.
+
+8. RESPONSE (Respuestas)
+
+- "id": INTEGER, clave primaria.
+- "participant_id": INTEGER, clave foránea que referencia a PARTICIPANT.
+- "question_id": INTEGER, clave foránea que referencia a QUESTION.
+- "answer_option_id": INTEGER, clave foránea que referencia a ANSWER_OPTION.
+- "is_correct": BOOLEAN, obligatorio.
+
+8.3 Relaciones
+
+- Un usuario puede crear varios cuestionarios.
+- Un cuestionario puede contener varias preguntas y una pregunta puede pertenecer a varios cuestionarios. Esta relación muchos a muchos se representa mediante la tabla intermedia QUIZ_QUESTION.
+- Una pregunta puede tener varias opciones de respuesta.
+- Un cuestionario puede generar varias partidas.
+- Una partida puede registrar varios participantes.
+- Un participante puede realizar varias respuestas.
+- Una pregunta puede recibir varias respuestas.
+- Una opción de respuesta puede estar asociada a varias respuestas de los participantes.
+
+8.4 Restricciones de integridad
+
+Las tablas deberán contar con las siguientes restricciones para garantizar la integridad de los datos:
+
+- Claves primarias (PRIMARY KEY) para identificar cada registro.
+- Claves foráneas (FOREIGN KEY) para mantener las relaciones entre tablas.
+- Campos obligatorios (NOT NULL) para evitar datos incompletos.
+- Restricciones UNIQUE para evitar correos electrónicos y códigos de partida duplicados.
+- Restricciones CHECK para validar valores como puntuaciones, tiempos y posiciones.
+- Una restricción UNIQUE sobre "(participant_id, question_id)" en RESPONSE para evitar respuestas duplicadas del mismo participante a una pregunta.
 
 9. Reto técnico distintivo
 
